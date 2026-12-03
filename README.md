@@ -1,49 +1,51 @@
 # java21-modernize
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk034-java21-modernize/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk034-java21-modernize/actions/workflows/ci.yml)
-
-Modernize Java 8/11/17 code to Java 21+ safely: records, sealed types, pattern matching, switch expressions, virtual threads. Flags semantic risks before changing code
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Modernize Java 8/11/17 code to Java 21+ safely: records, sealed types, pattern matching, switch expressions, and virtual threads while flagging semantic risks before changing code.
 
 ## Install
 
-Maven coordinates `io.github.trysac:java21-modernize`. Until it is published to Maven Central, build
-it from a release tag with `mvn install`, then declare:
+Build the project with Maven:
 
-```xml
-<dependency>
-  <groupId>io.github.trysac</groupId>
-  <artifactId>java21-modernize</artifactId>
-  <version>0.1.0</version>
-</dependency>
+```bash
+mvn clean compile test
 ```
-
-Requires Java 21 or newer. No dependencies outside the standard library.
 
 ## Usage
 
-```java
-import io.github.trysac.java21_modernize.Text;
+Scan a project for modernization opportunities via CLI:
 
-// normalize trims surrounding whitespace and lower-cases the text.
-String name = Text.normalize("  Hello World "); // "hello world"
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text.normalize("   "); // throws BlankInputException ("input is blank")
+```bash
+java -cp target/classes io.github.trysac.java21_modernize.Cli scan src/main/java --target 21 --format md
 ```
 
-## Documentation
+Programmatic usage example:
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+```java
+Path root = Path.of("src/main/java");
+ScanConfig config = ScanConfig.builder(root).targetVersion(21).build();
+List<Finding> findings = new JavaModernizeScanner().scan(config);
+System.out.println(ReportFormatter.format(findings, config));
+```
 
-## License
+## Exit codes
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+| Code | Meaning |
+|---|---|
+| `0` | No modernization findings or risks found. |
+| `1` | One or more modernization findings detected. |
+| `2` | Usage error (invalid flag, path, or configuration). |
+
+## Public API
+
+- `JavaModernizeScanner`: Performs deterministic static analysis on source files.
+- `ScanConfig`: Configuration builder for target versions, rule sets, and limits.
+- `Finding`: Immutable record of a modernization opportunity or semantic risk.
+- `RuleId`: Defines rules (SK034-R01 to SK034-R08).
+
+**Limits**: Files larger than 1MB are skipped; max 10,000 findings collected.
+
+## Why not existing refactoring tools?
+
+General-purpose refactoring tools often perform automated rewrites without safety checks. `java21-modernize` is specialized for semantic safety, classifying results as `safe`, `review`, or `unsafe` to prevent runtime behavior changes when upgrading to Java 21+.
+
+See [docs/SECURITY.md](docs/SECURITY.md) for security policy.

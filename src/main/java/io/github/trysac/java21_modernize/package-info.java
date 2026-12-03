@@ -1,2 +1,5 @@
-/** Modernize Java 8/11/17 code to Java 21+ safely: records, sealed types, pattern matching, switch expressions, virtual threads. Flags semantic risks before changing code */
+/**
+ * Deterministic static analyzer and CLI for modernizing Java 8, 11, and 17 source code to Java 21+
+ * while classifying semantic safety risks.
+ */
 package io.github.trysac.java21_modernize;

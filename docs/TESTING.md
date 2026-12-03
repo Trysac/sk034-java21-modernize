@@ -1,34 +1,14 @@
 # Testing
 
-## Running
+## Test suites
 
-```sh
-mvn test                  # JUnit 5 and jqwik tests, with a JaCoCo report in target/site/jacoco/
-java scripts/Check.java   # every gate, as CI and the factory run it
-```
+Tests are located in `src/test/java/io/github/trysac/java21_modernize/JavaModernizeScannerTest.java` and cover both unit and integration scenarios.
 
-## Policy
+## Coverage
 
-- Line coverage of the library (measured by JaCoCo) must stay at or above 80 %; the gate fails
-  below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`assertThrows`) and their messages.
-- Property tests (jqwik `@Property`) state invariants such as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the test class or method
-  with `@Tag("conformance")`; Surefire excludes the tag unless `scripts/Check.java` runs with
-  `FABRICA_CI=1`, while the lint gate always compiles it. The CI `conformance` job sets
-  `FABRICA_CI=1` and runs the full suite. Tools are installed by the optional
-  `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tests skip cleanly (`Assumptions.assumeTrue`) when their tool is missing.
-
-## Layout
-
-Tests live in `src/test/java/` in the library's package, one `*Test.java` class per area.
-Fixtures and golden files go in `src/test/resources/fixtures/`.
+- `JavaModernizeScannerTest`: Executes analysis against fixture sets stored in `src/test/resources/fixtures/`.
+    - **Positive cases**: Verified for each rule ID (R01-R08) to ensure they trigger the correct finding, safety level, and message.
+    - **Negative cases**: Verified for each rule ID to ensure no findings are produced for already modernized code.
+- `Cli` integration: Tests verify exit codes (0, 1, 2) and output format correctness (JSON vs Markdown) across multiple runs to ensure determinism.
+- `ScanConfig` validation: Ensures limits for file size, depth, and findings count are strictly enforced.
+- Build descriptor detection: Tests verify that the scanner correctly parses target Java versions from `pom.xml` and `build.gradle` fixtures.
