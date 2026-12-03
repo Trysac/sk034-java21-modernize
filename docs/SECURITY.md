@@ -2,24 +2,14 @@
 
 ## Threat model
 
-`io.github.trysac:java21-modernize` is a pure library without I/O. The main risks are:
+`java21-modernize` is a static analysis library. It does not perform network operations, does not execute the analyzed code, and does not maintain global mutable state. 
 
-- **Supply chain**: a compromised dependency, Maven plugin or CI action. Mitigation: standard
-  library only, every plugin and dependency pinned to an exact version in `pom.xml`, OSV-Scanner
-  over every artifact Maven resolves and over `pom.xml` in the gates, Dependabot weekly updates,
-  actions pinned by commit SHA, minimal workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: command injection, unsafe deserialization, disabled TLS verification.
-  Mitigation: Error Prone and javac `-Xlint:all` with warnings as errors, and the factory's Semgrep
-  rules (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
-  explicit, documented exceptions; never deserialize untrusted bytes with `ObjectInputStream`;
-  never start a shell with untrusted data.
+### Defended
 
-## Publishing
+- **Malicious Input**: The library defensively validates file paths and content limits (max file size 1MB, max depth 64). Invalid configurations throw typed `ModernizeException` exceptions.
+- **Side Effects**: The scanner uses only the Java standard library to read files. It performs no write operations, no shell executions, and makes no network requests.
 
-Releases are git tags; publishing to Maven Central needs a namespace account and a signing key,
-which are never stored in the repository.
+### Not defended
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+- **Untrusted Execution**: This utility does not sandbox the analyzed code. It is designed to be run in a trusted development environment by the project developer.
+- **OS-level Compromise**: If the host environment where this tool is executed is compromised, the scanner's output or execution cannot be guaranteed.
