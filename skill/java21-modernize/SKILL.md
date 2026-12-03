@@ -1,6 +1,6 @@
 ---
 name: java21-modernize
-description: "Modernize Java 8/11/17 code to Java 21+ safely: records, sealed types, pattern matching, switch expressions, virtual threads. Flags semantic risks before changing code."
+description: "Modernize Java 8/11/17 code to Java 21+ safely: records, sealed types, pattern matching, switch expressions, virtual threads. Flags semantic risks before changing code. Use when upgrading a Java codebase to Java 21 or reviewing modernization changes."
 ---
 
 # java21-modernize (Lite Skill)
