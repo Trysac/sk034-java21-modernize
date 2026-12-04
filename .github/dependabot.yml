@@ -14,6 +14,13 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      - dependency-name: "org.junit:junit-bom"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "com.diffplug.spotless:spotless-maven-plugin"
+        update-types:
+          - "version-update:semver-major"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
