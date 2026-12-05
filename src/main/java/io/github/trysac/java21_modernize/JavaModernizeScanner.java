@@ -406,7 +406,7 @@ public final class JavaModernizeScanner {
         }
       }
 
-      if (!subtypes.isEmpty() && !subtypes.containsValue(Boolean.FALSE)) {
+      if (!subtypes.isEmpty() && !subtypes.containsValue(false)) {
         String permitsList = String.join(", ", subtypes.keySet());
         out.add(
             new Finding(
