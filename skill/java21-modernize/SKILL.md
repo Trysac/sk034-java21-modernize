@@ -1,6 +1,8 @@
 ---
 name: java21-modernize
 description: "Modernize Java 8/11/17 code to Java 21+ safely: records, sealed types, pattern matching, switch expressions, virtual threads. Flags semantic risks before changing code. Use when upgrading a Java codebase to Java 21 or reviewing modernization changes."
+metadata:
+  version: "1.0.0"
 ---
 
 # java21-modernize (Lite Skill)
@@ -13,6 +15,14 @@ Use this skill when modernizing Java 8, 11, or 17 codebases to Java 21+ so that 
 - Codebase contains immutable DTO classes with manual getters, `equals`, and `hashCode`.
 - Codebase has chains of `instanceof` checks followed by explicit casts.
 - Codebase uses traditional `switch` statements with `break;` or fixed thread pools with blocking I/O.
+
+## When NOT to use
+
+- Upgrading Spring Boot 2 to 3 together with the JDK: use spring-boot-2to3-migration, which covers jakarta and Spring Security 6.
+- Reviewing Spring-specific pitfalls in already modern code: use spring-boot3-review.
+- Virtual thread pinning and other concurrency issues beyond the upgrade: use concurrency-review.
+- Codebases with no tests: pin behaviour first with characterization-tests; modernization changes semantics in subtle ways.
+- Kotlin code on the JVM: use kotlin-server.
 
 ## Agent Workflow
 
